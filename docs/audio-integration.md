@@ -268,7 +268,7 @@ import socket
 s = socket.socket(); s.connect(('localhost', 5555)); s.settimeout(10)
 def cmd(c):
     s.sendall((c+'\n').encode())
-    d=b''; 
+    d=b'';
     while b'\x00' not in d: d+=s.recv(4096)
     print(f'{c} => {d.replace(b\"\\x00\",b\"\").decode().strip()}')
 cmd('add http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader 0')

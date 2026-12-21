@@ -113,7 +113,7 @@ sequenceDiagram
 
     Note over FW: On boot
     Flash->>FW: load_all() → pe_config
-    
+
     Note over FW: On button press
     FW->>FW: PeHandler.handle_events()
     FW->>FW: led_state() → LED rings
