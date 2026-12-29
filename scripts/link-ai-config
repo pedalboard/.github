@@ -5,8 +5,8 @@ set -euo pipefail
 
 repos=(
   led-ring midi-controller
-  pedalboard-assembly pedalboard-audio pedalboard-bridge pedalboard-case pedalboard-cli
-  pedalboard-config pedalboard-display pedalboard-hw pedalboard-led-ring pedalboard-midi
+  pedalboard-assembly pedalboard-bridge pedalboard-case pedalboard-cli
+  pedalboard-config pedalboard-display pedalboard-hw pedalboard-midi
   pedalboard-os pedalboard-sim pedalboard-soundcard
 )
 
