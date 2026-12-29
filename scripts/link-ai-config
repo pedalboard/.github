@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Link the shared AGENTS.md and skills into the checked-out workspace, for Claude Code and OpenCode.
+# The links are local only (.git/info/exclude). Safe to re-run; never replaces real files.
+set -euo pipefail
+
+repos=(
+  led-ring midi-controller
+  pedalboard-assembly pedalboard-audio pedalboard-bridge pedalboard-case pedalboard-cli
+  pedalboard-config pedalboard-display pedalboard-hw pedalboard-led-ring pedalboard-midi
+  pedalboard-os pedalboard-sim pedalboard-soundcard
+)
+
+shared=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+name=$(basename "$shared")
+cd "$shared/.."
+
+link() { # target path
+  if [[ -e $2 && ! -L $2 ]]; then
+    echo "skip $2: exists and is not a link" >&2
+    return
+  fi
+  ln -sfn "$1" "$2"
+}
+
+exclude() { # repo pattern
+  local file
+  file=$(git -C "$1" rev-parse --path-format=absolute --git-path info/exclude)
+  mkdir -p "$(dirname "$file")"
+  grep -qxF "$2" "$file" 2>/dev/null || echo "$2" >>"$file"
+}
+
+# Both agents read AGENTS.md from parent folders, so one link in the common folder covers
+# every repo. Claude Code looks for skills only up to the git root, so each repo needs those.
+link "$name/AGENTS.md" AGENTS.md
+
+# "." is the common folder itself, for sessions that span repos
+for dir in . "${repos[@]}"; do
+  [[ $dir == . || -e $dir/.git ]] || continue
+  if [[ $dir == . ]]; then up=""; else up="../"; fi
+  mkdir -p "$dir/.claude/skills"
+  for skill in "$shared"/.claude/skills/*/; do
+    skill=$(basename "$skill")
+    link "../../$up$name/.claude/skills/$skill" "$dir/.claude/skills/$skill"
+    [[ $dir == . ]] || exclude "$dir" "/.claude/skills/$skill"
+  done
+done
