@@ -31,7 +31,7 @@ reaching for a mouse.
 - **2 OLED displays** — button labels, encoder overlays, BPM display
 - **DIN + USB MIDI** — control any MIDI gear, bidirectional
 - **MIDI Clock + Tap Tempo** — sync tempo with loopers and delay pedals
-- **32 presets** with per-preset defaults, state recall across power cycles
+- **32 presets** with per-preset defaults, state recall across power cycles (first 9 presets)
 - **Neural amp modeling** — AIDA-X on CM5, 1.3ms latency, 3.4% CPU per model
 - **Instant tone switching** — all amp models pre-loaded, switch between clean/crunch/lead with zero audio gap
 - **Per-scene expression pedals** — same pedal controls volume in clean, gain in lead — reassigns automatically per tone
