@@ -65,3 +65,14 @@ InvenTree part number. Manufacturer, part number and supplier link are in `parts
 board repo. This file is generated with `make parts`, please don't edit it by hand.
 
 No access to InvenTree? Leave `IPN` empty for new parts and name the part in the pull request.
+
+## Assembly quotes
+
+`make quote` collects everything an assembly house needs for a quote. It takes the files from the
+latest published build of the three boards, so merge your changes and wait for the build first.
+
+- The files go into `QUOTE_DIR` (default `~/documents/pedalboard-quote-kit-v1`), which has to
+  contain the workbook `Kit-v1-shop.xlsx`. Send the file that ends with `-send.zip`.
+- The versions of the boards are entered in the workbook and in `contents.txt`.
+- It shows what changed since the last run, and if a board has changes that are not built yet.
+- It writes nothing if a part has no position, no IPN, or neither a part number nor a link.
