@@ -1,0 +1,232 @@
+#!/usr/bin/env -S uv run --quiet --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["openpyxl==3.1.5"]
+# ///
+"""Collect the files for an assembly quote from the published board builds.
+
+Downloads the files of the latest build of each board, adds manufacturer and
+part number from parts.csv, enters the versions in the workbook and packs all
+into one zip. Nothing is written if a part has no position or can't be identified.
+"""
+
+import argparse
+import csv
+import io
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+from pathlib import Path
+
+import openpyxl
+
+ORG = "pedalboard"
+BOARDS = {"main": "pedalboard-hw", "display": "pedalboard-display", "soundcard": "pedalboard-soundcard"}
+WORKBOOK = "Kit-v1-shop.xlsx"
+CONTENTS = "contents.txt"
+PART_COLUMNS = ["Item", "Qty", "References", "Value", "Footprint", "Mounting", "IPN", "Manufacturer"]
+PART_COLUMNS += ["Manufacturer part number", "Description", "Supplier link", "Datasheet", "Note"]
+POSITION_COLUMNS = ["Ref", "Value", "Footprint", "X mm", "Y mm", "Rotation", "Side", "Mounting"]
+# Soldered like SMD parts, but the footprint is not marked as SMD
+SMD_FOOTPRINTS = ("WA-SMSI",)
+
+
+def fetch(url):
+    headers = {"User-Agent": "quote-script"}
+    if url.startswith("https://api.github.com/") and os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as response:
+        return response.read()
+
+
+def api(repo, path):
+    return json.loads(fetch(f"https://api.github.com/repos/{ORG}/{repo}/{path}"))
+
+
+def raw(repo, commit, path):
+    path = urllib.parse.quote(path)
+    return fetch(f"https://raw.githubusercontent.com/{ORG}/{repo}/{commit}/{path}")
+
+
+def table(data):
+    return list(csv.DictReader(io.StringIO(data.decode())))
+
+
+def to_csv(columns, rows):
+    file = io.StringIO(newline="")
+    writer = csv.DictWriter(file, columns)
+    writer.writeheader()
+    writer.writerows(rows)
+    return file.getvalue().encode()
+
+
+def mounting(part):
+    return "SMD" if part["Footprint"].startswith(SMD_FOOTPRINTS) else part["Mounting"]
+
+
+class Board:
+    def __init__(self, folder, repo):
+        self.folder, self.repo, self.files, self.problems = folder, repo, {}, []
+        deployed = api(repo, "commits?sha=gh-pages&path=latest&per_page=1")[0]
+        self.commit = re.search(r"@([0-9a-f]{40})", deployed["commit"]["message"])[1]
+        site = deployed["sha"]
+        schematic = raw(repo, self.commit, f"{repo}.kicad_sch").decode()
+        self.revision = re.search(r'\(rev "([^"]*)"\)', schematic)[1]
+
+        def built(path):
+            try:
+                return raw(repo, site, f"latest/{path}")
+            except urllib.error.HTTPError as error:
+                sys.exit(f"{repo}: {path} is not in the latest build ({error.code})")
+
+        self.files[f"{repo}-assembly.pdf"] = built(f"Quote/{repo}-assembly.pdf")
+        self.files[f"{repo}-schematic.pdf"] = built(f"Schematic/{repo}-schematic.pdf")
+        self.files[f"{repo}-gerbers.zip"] = gerbers = built(f"Manufacturers/{repo}-PCBWay.zip")
+        self.check_gerbers(gerbers)
+        self.merge(
+            table(built(f"Quote/{repo}-parts.csv")),
+            table(built(f"Quote/{repo}-positions.csv")),
+            table(raw(repo, self.commit, "parts.csv")),
+        )
+
+    def check_gerbers(self, data):
+        kinds = {Path(n).suffix.lower() for n in zipfile.ZipFile(io.BytesIO(data)).namelist()}
+        missing = {".gtl", ".gbl", ".gts", ".gbs", ".gtp", ".gbp", ".gto", ".gbo", ".gm1", ".drl"} - kinds
+        if missing:
+            self.problems.append(f"missing in the gerber zip: {' '.join(sorted(missing))}")
+
+    def merge(self, parts, positions, numbers):
+        by_reference = {ref: n for n in numbers for ref in n["References"].split()}
+        placed = {p["Ref"] for p in positions}
+        self.parts, rows = {}, []
+        for part in parts:
+            references = part["References"].split()
+            number = by_reference.get(references[0], {})
+            if len(references) != int(part["Qty"]):
+                self.problems.append(f"{part['References']}: quantity is {part['Qty']}")
+            for ref in references:
+                if not part["IPN"] or by_reference.get(ref, {}).get("IPN") != part["IPN"]:
+                    self.problems.append(f"{ref}: IPN is missing or not the same in parts.csv")
+                if ref not in placed:
+                    self.problems.append(f"{ref}: no position")
+            if not (number.get("Manufacturer part number") or number.get("Supplier link")):
+                self.problems.append(f"{part['References']}: no manufacturer part number or link")
+            row = {c: part.get(c) or number.get(c) or "" for c in PART_COLUMNS}
+            row |= {"Mounting": mounting(part), "Note": part.get("Notes") or ""}
+            rows.append(row)
+            self.parts |= {ref: row for ref in references}
+        for ref in by_reference.keys() - self.parts.keys():
+            self.problems.append(f"{ref}: in parts.csv, but not in the build")
+
+        self.positions = [
+            {
+                "Ref": p["Ref"],
+                "Value": p["Val"],
+                "Footprint": p["Package"],
+                "X mm": p["PosX"],
+                "Y mm": p["PosY"],
+                "Rotation": p["Rot"],
+                "Side": p["Side"],
+                "Mounting": self.parts[p["Ref"]]["Mounting"] if p["Ref"] in self.parts else "",
+            }
+            for p in positions
+            if p["Ref"] in self.parts or p["Ref"].startswith("FID")
+        ]
+        self.files[f"{self.repo}-parts.csv"] = to_csv(PART_COLUMNS, rows)
+        self.files[f"{self.repo}-positions.csv"] = to_csv(POSITION_COLUMNS, self.positions)
+        self.lines = len(rows)
+
+    def newer_changes(self):
+        files = api(self.repo, f"compare/{self.commit}...main").get("files", [])
+        board = re.compile(r"[^/]*\.kicad_(sch|pcb)|[^/]*\.kibot\.yaml|parts\.csv")
+        return [f["filename"] for f in files if board.fullmatch(f["filename"])]
+
+    def summary(self):
+        side = {p["Ref"]: p["Side"] for p in self.positions}
+        count = lambda kind, where: sum(
+            p["Mounting"] == kind and side.get(ref) == where for ref, p in self.parts.items()
+        )
+        return (
+            f"{self.folder}: {self.repo} {self.revision}, commit {self.commit[:8]}\n"
+            f"  {len(self.parts)} parts, {self.lines} different\n"
+            f"  top:    {count('SMD', 'top')} SMD, {count('THT', 'top')} THT\n"
+            f"  bottom: {count('SMD', 'bottom')} SMD, {count('THT', 'bottom')} THT\n"
+        )
+
+    def changes(self, folder):
+        """Compare with the files of the last run."""
+        path = folder / self.folder / f"{self.repo}-parts.csv"
+        if not path.exists():
+            return ["no parts list from an earlier run"]
+        old = {ref: row for row in table(path.read_bytes()) for ref in row["References"].split()}
+        key = "Manufacturer part number"
+        result = [f"+ {ref} {self.parts[ref][key]}" for ref in self.parts if ref not in old]
+        result += [f"- {ref} {old[ref][key]}" for ref in old if ref not in self.parts]
+        result += [
+            f"  {ref} {old[ref][key]} -> {row[key]}"
+            for ref, row in self.parts.items()
+            if ref in old and old[ref][key] != row[key]
+        ]
+        old = {p["Ref"]: p for p in table((folder / self.folder / f"{self.repo}-positions.csv").read_bytes())}
+        moved = [p["Ref"] for p in self.positions if p["Ref"] in old and p != old[p["Ref"]]]
+        return result + ([f"  moved: {' '.join(moved)}"] if moved else [])
+
+
+def update_workbook(path, boards):
+    """Enter file name and commit in the rows which start with '<board> parts list'."""
+    workbook = openpyxl.load_workbook(path)
+    for board in boards:
+        rows = [r for r in workbook["Drawings"].iter_rows(min_col=2, max_col=4)
+                if str(r[0].value).lower().startswith(f"{board.folder} parts list")]
+        if len(rows) != 1:
+            sys.exit(f"{path.name}: expected one row '{board.folder} parts list' in the sheet Drawings")
+        name, _, revision = rows[0]
+        name.value = f"{board.folder.capitalize()} parts list: {board.folder}/{board.repo}-parts.csv"
+        revision.value = board.commit[:8]
+    file = io.BytesIO()
+    workbook.save(file)
+    return file.getvalue()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("folder", type=Path, help=f"folder of the quote package, with {WORKBOOK}")
+    folder = parser.parse_args().folder
+    if not (folder / WORKBOOK).exists():
+        sys.exit(f"{folder / WORKBOOK} is missing")
+
+    boards = [Board(name, repo) for name, repo in BOARDS.items()]
+    problems = [f"{b.repo}: {p}" for b in boards for p in b.problems]
+    if problems:
+        sys.exit("\n".join(["Nothing written, please fix first:", *problems]))
+
+    summary = "\n".join(board.summary() for board in boards)
+    files = {WORKBOOK: update_workbook(folder / WORKBOOK, boards), CONTENTS: summary.encode()}
+    for board in boards:
+        print(f"{board.repo} {board.commit[:8]}", *board.changes(folder), sep="\n  ")
+        if newer := board.newer_changes():
+            print(f"  ! main has newer changes, not built yet: {' '.join(newer)}")
+        files |= {f"{board.folder}/{name}": data for name, data in board.files.items()}
+
+    for name, data in files.items():
+        (folder / name).parent.mkdir(exist_ok=True)
+        (folder / name).write_bytes(data)
+    package = folder / f"{folder.resolve().name}-send.zip"
+    with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, data in sorted(files.items()):
+            archive.writestr(name, data)
+
+    print(f"\n{summary}\n{package}: {len(files)} files")
+    kept = [f for board in boards for f in (folder / board.folder).iterdir()
+            if f"{board.folder}/{f.name}" not in files]
+    if kept:
+        print("Not in the zip:", *sorted(str(f.relative_to(folder)) for f in kept), sep="\n  ")
+
+
+if __name__ == "__main__":
+    main()
