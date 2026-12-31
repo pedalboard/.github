@@ -1,0 +1,113 @@
+#!/usr/bin/env -S uv run --quiet --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml==6.0.2"]
+# ///
+"""Create a public parts list from a KiCad BOM and InvenTree.
+
+The schematic only knows the InvenTree part number (IPN). Manufacturer, part
+number and supplier link are looked up in InvenTree. Prices and stock are left out.
+
+Access: INVENTREE_URL and INVENTREE_TOKEN, or the config of inventree-part-import.
+"""
+
+import argparse
+import csv
+import json
+import os
+import re
+import sys
+import urllib.request
+from pathlib import Path
+
+import yaml
+
+CONFIG = Path.home() / ".config/inventree_part_import/inventree.yaml"
+NO_PART = re.compile(r"(TP|FID|JP|SYM|MOD|H)\d+$")
+COLUMNS = ["IPN", "Qty", "References", "Value", "Manufacturer", "Manufacturer part number"]
+COLUMNS += ["Description", "Supplier", "Supplier link"]
+
+
+def access():
+    url, token = os.environ.get("INVENTREE_URL"), os.environ.get("INVENTREE_TOKEN")
+    if not (url and token):
+        if not CONFIG.exists():
+            sys.exit("Set INVENTREE_URL and INVENTREE_TOKEN")
+        config = yaml.safe_load(CONFIG.read_text())
+        url, token = config["host"], config["token"]
+    return url.rstrip("/"), token
+
+
+def fetch(path):
+    url, token = access()
+    request = urllib.request.Request(
+        f"{url}/api/{path}?limit=5000", headers={"Authorization": f"Token {token}"}
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        data = json.load(response)
+    return data["results"] if isinstance(data, dict) else data
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("bom", help="BOM from kicad-cli with References, Value, IPN and Qty")
+    parser.add_argument("output", help="parts list to write")
+    args = parser.parse_args()
+
+    with open(args.bom, newline="") as file:
+        rows = list(csv.DictReader(file))
+    parts = {p["IPN"]: p for p in fetch("part/") if p["IPN"]}
+    companies = {c["pk"]: c["name"] for c in fetch("company/")}
+    makers, suppliers = {}, {}
+    for item in fetch("company/part/manufacturer/"):
+        makers.setdefault(item["part"], []).append(item)
+    for item in fetch("company/part/"):
+        suppliers.setdefault(item["part"], []).append(item)
+
+    result, problems = [], []
+    for row in rows:
+        ipn, references = row["IPN"], row["References"]
+        if not ipn:
+            if not all(NO_PART.match(r) for r in references.split(",")):
+                problems.append(f"{references}: no IPN in the schematic")
+            continue
+        if ipn not in parts:
+            problems.append(f"{references}: {ipn} is not in InvenTree")
+            continue
+        part = parts[ipn]
+        links = sorted(
+            suppliers.get(part["pk"], []),
+            key=lambda s: (not s["primary"], companies.get(s["supplier"]) != "DigiKey", s["pk"]),
+        )
+        supplier = links[0] if links else {}
+        made = makers.get(part["pk"], [])
+        maker = next((m for m in made if m["pk"] == supplier.get("manufacturer_part")), None)
+        maker = maker or (made[0] if made else {})
+        if not maker and not supplier:
+            problems.append(f"{references}: {ipn} has no manufacturer or supplier in InvenTree")
+        result.append(
+            {
+                "IPN": ipn,
+                "Qty": row["Qty"],
+                "References": references.replace(",", " "),
+                "Value": row["Value"],
+                "Manufacturer": companies.get(maker.get("manufacturer"), ""),
+                "Manufacturer part number": maker.get("MPN") or "",
+                "Description": part["description"] or "",
+                "Supplier": companies.get(supplier.get("supplier"), ""),
+                "Supplier link": supplier.get("link") or "",
+            }
+        )
+    if problems:
+        sys.exit("\n".join(problems))
+
+    result.sort(key=lambda r: (r["IPN"], r["References"]))
+    with open(args.output, "w", newline="") as file:
+        writer = csv.DictWriter(file, COLUMNS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(result)
+    print(f"{args.output}: {len(result)} parts")
+
+
+if __name__ == "__main__":
+    main()
