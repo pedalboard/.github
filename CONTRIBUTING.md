@@ -57,3 +57,11 @@ The firmware wires protocol logic to hardware.
 - **Test the behavior, not the shape**: engine tests should verify what happens (MIDI output, state transitions, system actions), not just that structs serialize.
 - **Integration tests catch deserialization drift**: if protocol serialization changes but firmware isn't reflashed, `integration.sh` will fail at content verification. Always flash before running integration tests after protocol changes.
 - **Push order matters**: midi-controller → CLI → firmware. Pre-commit hooks validate against the remote protocol.
+
+## Parts
+
+InvenTree is the master for part data. The schematics only have a field `IPN` with the
+InvenTree part number. Manufacturer, part number and supplier link are in `parts.csv` of each
+board repo. This file is generated with `make parts`, please don't edit it by hand.
+
+No access to InvenTree? Leave `IPN` empty for new parts and name the part in the pull request.
