@@ -14,3 +14,5 @@ This is the GitHub organisation repository (`.github`). It contains:
   - [004 — Compiled Setlist](docs/adr/004-compiled-setlist.md)
   - [005 — Audio-First Configuration](docs/adr/005-audio-first-configuration.md)
   - [006 — Thin Frontends](docs/adr/006-thin-frontends.md)
+  - [007 — One Owner for mod-host](docs/adr/007-one-owner-for-mod-host.md)
+  - [008 — Gig Mode Is Safe to Switch Off](docs/adr/008-gig-mode-power-off-safe.md)
