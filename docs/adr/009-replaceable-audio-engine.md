@@ -13,10 +13,15 @@ came up:
    whole system works. When JACK crashed, mod-host kept running without it: no sound,
    although every service was active
    ([pedalboard-os#21](https://github.com/pedalboard/pedalboard-os/pull/21)).
-2. **Can we still switch to Elk Audio OS?** It was ruled out in 2026 because it doesn't
-   support the CM5 ([pedalboard-bridge#21](https://github.com/pedalboard/pedalboard-bridge/issues/21)).
-   It's still an option: the platform also supports the CM4, which is probably fast enough
-   for most uses, and Elk is released for the Raspberry Pi 4 (1.4.0, October 2026).
+2. **Can we still switch back to Elk Audio OS?** The project started with Elk on a CM4, and
+   it worked. We moved to Raspberry Pi OS because it was unclear whether Elk would continue.
+   Elk also doesn't support the CM5
+   ([pedalboard-bridge#21](https://github.com/pedalboard/pedalboard-bridge/issues/21)).
+   It's still an option: the CM4 is probably fast enough for most uses, and Elk is still
+   released for the Raspberry Pi 4 (1.4.0, October 2026).
+
+The doubt about Elk is itself a reason for this decision: no audio platform we choose is
+certain to continue, so none should be hard to replace.
 
 The bridge isn't ready for another engine. Its audio code calls mod-host directly.
 
@@ -90,7 +95,8 @@ changing the operating system.
 
 - CPU load and dropouts of the full rig on a CM4. So far only the CM5 was measured: 3.4% CPU
   for one amp model at 64 frames and 48 kHz.
-- Whether Elk runs on a CM4 with our sound card.
+- Whether the current Elk release runs on a CM4 with our current sound card. An earlier
+  release worked on a CM4.
 - Whether Sushi on Debian runs the rig, including loading the amp models into AIDA-X.
 
 ## Implementation
