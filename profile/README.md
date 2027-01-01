@@ -95,6 +95,8 @@ The hardware architecture is modular. Two independent processors handle MIDI and
 
 ### Assembly
 
+Want to build one? Follow the [build guide for Kit v1](https://pedalboard.github.io/pedalboard-build-guide/) (draft).
+
 | top view                  | rear view                   |
 |---------------------------|-----------------------------|
 | ![top](../img/v4-top.png) | ![rear](../img/v4-rear.png) |
