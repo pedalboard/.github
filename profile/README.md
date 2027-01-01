@@ -41,7 +41,7 @@ reaching for a mouse.
 
 ## Design Goals
 
-- Fully open source hardware and software ([CERN-OHL-P-2.0](https://ohwr.org/cernohl))
+- Fully open source: boards under [CERN-OHL-P-2.0](https://ohwr.org/cernohl) (sound card [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), programs under GPL-3.0, libraries under MIT or Apache-2.0, build guide under CC BY-SA 4.0
 - Modular: MIDI-only controller (~€100) or combined MIDI + audio (~€200)
 - Independent MIDI controller with instant startup — audio issues don't affect MIDI
 - Maker friendly: common components, existing modules
