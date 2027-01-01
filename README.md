@@ -17,3 +17,7 @@ This is the GitHub organisation repository (`.github`). It contains:
   - [007 — One Owner for mod-host](docs/adr/007-one-owner-for-mod-host.md)
   - [008 — Gig Mode Is Safe to Switch Off](docs/adr/008-gig-mode-power-off-safe.md)
   - [009 — The Audio Engine Is Replaceable](docs/adr/009-replaceable-audio-engine.md)
+
+## License
+
+The texts and diagrams in this repository are licensed under [CC BY-SA 4.0](LICENSE.txt), the logo is not included. The boards and the software have their own licenses, see their repositories.
