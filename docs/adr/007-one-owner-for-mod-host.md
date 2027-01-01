@@ -9,7 +9,10 @@ Proposed (2027-01-01)
 The pedalboard has two modes:
 
 - **Gig**: play live, with as little running as possible. systemd stops MOD UI, WiFi and SSH.
-- **Studio**: build sounds and practise. Everything runs. The pedalboard starts in this mode.
+- **Studio**: build sounds and practise. Everything runs.
+
+Today the pedalboard always starts in studio mode. [ADR 008](008-gig-mode-power-off-safe.md)
+proposes to start in the mode it was last used in.
 
 Both the bridge and MOD UI control the plugins through mod-host, but mod-host serves only
 one client at a time. Further clients wait until the first one disconnects.
@@ -36,9 +39,9 @@ owner at a time, and the footswitches change the sound whoever owns it.**
   disconnects and doesn't reconnect.
 - Otherwise the bridge is the owner. It connects and loads the rig.
 
-The bridge checks the state of the service and doesn't rely on a mode it remembers. It
-always starts in studio mode, so after a restart during a gig it would otherwise release
-mod-host and there would be no sound. The rule also covers devices without MOD UI.
+The bridge checks the state of the service and doesn't rely on a mode of its own. It always
+assumes studio mode when it starts, so after a restart during a gig it would otherwise
+release mod-host and there would be no sound. The rule also covers devices without MOD UI.
 
 ### Snapshots are matched by name
 
@@ -83,18 +86,17 @@ clicks and gaps.
 - **Pro**: Gig mode doesn't change and doesn't depend on MOD UI.
 - **Con**: The rig has to exist as a MOD UI pedalboard with the same snapshot names. Until
   there is an import, both have to be kept in sync by hand.
-- **Con**: After power-on the sound comes from MOD UI, not from `audio-rig.yaml`.
+- **Con**: After a start in studio mode the sound comes from MOD UI, not from
+  `audio-rig.yaml`.
 - **Con**: Two ways to switch snapshots have to be tested.
 - **Con**: The plugins are loaded again when the mode changes, so the sound is interrupted.
 
-## Open questions
+## Open question
 
 - **Expression pedals in studio mode**: the bridge sets plugin parameters for them, which it
   can't do while MOD UI is the owner. Either the bridge sends the values to MOD UI, or the
   pedals are assigned in MOD UI. Until this is solved they don't change the sound in studio
   mode.
-- **Mode after power-on**: starting in gig mode would always give the same sound, but without
-  WiFi and SSH until the mode is switched.
 
 ## Implementation
 
