@@ -152,10 +152,15 @@ private content has to be on the device, and selected, before that update.
    ([pedalboard-os#32](https://github.com/pedalboard/pedalboard-os/pull/32)).
 2. ~~Create the private repository with the rig, the models, the presets and the MOD UI
    pedalboards.~~ Done. Still missing there: the presets for own devices from `pedalboard-cli`.
-3. pedalboard-os: setting for the rig file. Switch the prototype to the private rig.
-4. pedalboard-os: new default rig, after listening to it. Remove the TW40 models.
-5. pedalboard-os: split the installation into core, `make studio` and `make aida-x`. Remove the
-   plugin graphics, and leftovers: `audio-patches.json`, `make curate` (its list is outdated and
-   would delete plugins of the default rig), and a MOD UI favorite that isn't installed.
+3. ~~pedalboard-os: setting for the rig file.~~ Done ([pedalboard-os#33](https://github.com/pedalboard/pedalboard-os/pull/33)). The prototype
+   runs the public rig, so that we test what others get.
+4. ~~pedalboard-os: new default rig. Remove the TW40 models.~~ Done
+   ([pedalboard-os#35](https://github.com/pedalboard/pedalboard-os/pull/35),
+   [pedalboard-os#37](https://github.com/pedalboard/pedalboard-os/pull/37)).
+5. ~~pedalboard-os: split the installation into core, `make studio` and `make aida-x`. Remove the
+   plugin graphics, `make curate` and a MOD UI favorite that isn't installed.~~ Done
+   ([pedalboard-os#34](https://github.com/pedalboard/pedalboard-os/pull/34),
+   [pedalboard-os#38](https://github.com/pedalboard/pedalboard-os/pull/38)). Still there:
+   `audio-patches.json`, used by the development containers.
 6. pedalboard-cli: starter presets. Move the test files and the private presets.
 7. pedalboard-os: license check and test of the default rig in CI.
