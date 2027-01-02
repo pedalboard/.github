@@ -1,4 +1,4 @@
-# ADR: One Software, Public and Private Content
+# ADR: A Small Public Setup, Private Content on Top
 
 ## Status
 
@@ -13,6 +13,11 @@ The pedalboard is used in two ways:
 
 Both use the same files today. The public package `pedalboard-os` contains a personal rig and
 six amp models. Their licenses were checked on 2027-01-02.
+
+The public setup is also more complicated than most people need. It installs about 240 plugins,
+AIDA-X and MOD UI, which is built on the device. The default rig has three amps and a mixer that
+cancels the dry signal of the bypassed ones. The public example presets contain the setup of one
+musician's own devices.
 
 ### What the licenses allow
 
@@ -57,22 +62,41 @@ packages.
 - CI checks this, so that a file without an allowed license can't be merged.
 - A link or a download by the user is fine, but the user has to see the license.
 
+### A small core, the rest is optional
+
+| | Content | Installed with |
+|---|---|---|
+| Core | JACK, mod-host, bridge, Guitarix, Calf, default rig | one command |
+| Studio | MOD UI | `make studio` |
+| Amp models | AIDA-X, for own models | `make aida-x` |
+
+The plugin graphics are removed from the installation. They have no license, and the installation
+also replaces plugin descriptions from Debian with other versions.
+
 ### The default rig needs no amp model
 
-It uses the amp and the speaker cabinet of Guitarix (`gx_amp`, `gx_cabinet`). Both are free
-software, packaged by Debian and already installed. AIDA-X becomes optional: the user installs
-it and adds own models.
+It has one amp and one speaker cabinet of Guitarix (`gx_amp`, `gx_cabinet`) and one reverb. Clean,
+Crunch and Lead are settings of the same amp. All plugins are free software, packaged by Debian.
 
 The sound will be simpler than today. The default rig has to show that everything works, it
 doesn't have to be the best sound.
+
+### One starter preset file
+
+The public examples in `pedalboard-cli` become one short file with two presets:
+
+1. **Rig**: Clean, Crunch, Lead, reverb and volume for the default rig.
+2. **MIDI**: plain MIDI messages, for the controller without a compute module.
+
+Files that exist only for tests move to the tests. Presets for someone's own devices are private.
 
 ### Private content never depends on a package
 
 - A setting in `/etc/pedalboard/env` selects the rig file. Without it, the default rig is used.
 - Amp models are in `/var/lib/pedalboard/user-files`, where MOD UI finds them too
   ([pedalboard-os#31](https://github.com/pedalboard/pedalboard-os/pull/31)).
-- The private repository has a `make deploy` that copies the files to the device. It is also the
-  backup of the sounds.
+- The private repository copies the files from and to the devices. It is also the backup of the
+  sounds.
 
 ### Test the public version without private content
 
@@ -95,9 +119,11 @@ doesn't have to be the best sound.
 ## Consequences
 
 - **Pro**: Kits can be sold without amp models of unclear status.
+- **Pro**: The public setup is installed faster and has fewer parts that can fail.
 - **Pro**: The private setup has a backup and is quickly restored on a new system.
 - **Pro**: The software that others get is the software used on stage.
 - **Con**: The default sound gets simpler.
+- **Con**: Whoever wants today's setup has to install the options and add models.
 - **Con**: The default rig needs its own test, because it is not the one that is played.
 - **Con**: The TW40 models stay in the Git history of `pedalboard-os`. Publishing them for free is
   allowed, so the history isn't rewritten.
@@ -122,10 +148,14 @@ private content has to be on the device, and selected, before that update.
 
 ## Implementation
 
-1. pedalboard-os: add the missing credit and license of the TW40 models now.
-2. Create the private repository with the rig, the models, the presets and the MOD UI
-   pedalboards.
+1. ~~pedalboard-os: add the missing credit and license of the TW40 models.~~ Done
+   ([pedalboard-os#32](https://github.com/pedalboard/pedalboard-os/pull/32)).
+2. ~~Create the private repository with the rig, the models, the presets and the MOD UI
+   pedalboards.~~ Done. Still missing there: the presets for own devices from `pedalboard-cli`.
 3. pedalboard-os: setting for the rig file. Switch the prototype to the private rig.
-4. pedalboard-os: new default rig. Remove the TW40 models. Make AIDA-X and the plugin graphics
-   optional.
-5. pedalboard-os: license check and test of the default rig in CI.
+4. pedalboard-os: new default rig, after listening to it. Remove the TW40 models.
+5. pedalboard-os: split the installation into core, `make studio` and `make aida-x`. Remove the
+   plugin graphics, and leftovers: `audio-patches.json`, `make curate` (its list is outdated and
+   would delete plugins of the default rig), and a MOD UI favorite that isn't installed.
+6. pedalboard-cli: starter presets. Move the test files and the private presets.
+7. pedalboard-os: license check and test of the default rig in CI.
