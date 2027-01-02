@@ -20,3 +20,17 @@ All repos are checked out side by side in one folder. This file and the skills l
 - Architecture: `dotgithub/docs/architecture.md`, `hardware-architecture.md`,
   `software-architecture.md` and `audio-integration.md` in the same folder
 - Cross-module decisions: `dotgithub/docs/adr/`
+
+## Licenses
+
+Everything in the public repos may be passed on **and sold**. Before adding anything made by
+others (code, library, plugin, amp model, sound, graphic, font, footprint, 3D model):
+
+- Check the license of exactly this file or version, and of what it contains. Don't rely on memory.
+- Prefer MIT, Apache-2.0 or BSD for libraries, Debian `main` for programs and plugins, and
+  CC0 or CC BY for content.
+- Never add anything with an NC license or without a license.
+- Name the license and where you found it in the pull request. If it is unclear, leave it out
+  and ask.
+
+The full table and the steps: `dotgithub/docs/licenses.md`.

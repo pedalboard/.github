@@ -7,6 +7,7 @@ This is the GitHub organisation repository (`.github`). It contains:
   - [Software Architecture](docs/software-architecture.md)
   - [Audio Integration](docs/audio-integration.md)
   - [Hardware Architecture](docs/hardware-architecture.md)
+  - [Choosing and Checking Licenses](docs/licenses.md)
 - **[docs/adr/](docs/adr/)** — Architecture Decision Records
   - [001 — Versioning](docs/adr/001-versioning.md)
   - [002 — Timestamped Events](docs/adr/002-timestamped-events.md)
