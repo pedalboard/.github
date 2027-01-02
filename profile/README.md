@@ -3,9 +3,8 @@
 <img src="../img/pedalboard-logo-large.png" alt="Logo" width="600"/>
 
 An open source MIDI foot controller and guitar processor — neural amp
-modeling, effects, and looper control on a fully open platform. The
-alternative to Morningstar and MOD Dwarf, built for guitarists who want
-full control over their rig.
+modeling, effects, and looper control. Boards, case, firmware and software are
+all open: build it, understand it, repair it and change it.
 
 ## What It Does
 
@@ -21,6 +20,17 @@ your feet — all with zero boot delay on the MIDI side and <3ms audio latency.
 **In the studio**: spin encoders to scroll presets and tweak parameters between
 takes, design your tone in the browser via MOD UI, hands-free editing without
 reaching for a mouse.
+
+## Open From the Board to the Sound
+
+- **It's yours.** Schematics, board layouts, case drawings and source code are public. You can build everything yourself, in any quantity, and you may sell what you build.
+- **It can be repaired.** Common parts and full schematics, so a broken part doesn't end the life of your pedalboard.
+- **It keeps working.** No account, no cloud, no activation. Your setlists are text files that belong to you.
+- **It can be changed.** Add a button action, a board or another audio engine. The MIDI controller also works on its own.
+- **It's certified.** The [main board](https://certification.oshwa.org/ch000023.html) and the [LED ring](https://certification.oshwa.org/ch000019.html) are certified open source hardware (OSHWA).
+- **Decisions are public, too.** The [architecture decisions](https://github.com/pedalboard/.github/tree/main/docs/adr) explain why things are built the way they are.
+
+Boards and case are licensed under [CERN-OHL-P-2.0](https://ohwr.org/cernohl) (sound card: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), programs under GPL-3.0, libraries under MIT or Apache-2.0, and the build guide under CC BY-SA 4.0. One exception for now: the six amp models in the OS package are free to use, but [may not be sold](https://github.com/pedalboard/pedalboard-os/blob/main/audio/models/README.md). They will be replaced. Everything builds on [great open source projects](#audio-stack).
 
 ## Key Features
 
@@ -41,13 +51,12 @@ reaching for a mouse.
 
 ## Design Goals
 
-- Fully open source: boards under [CERN-OHL-P-2.0](https://ohwr.org/cernohl) (sound card [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), programs under GPL-3.0, libraries under MIT or Apache-2.0, build guide under CC BY-SA 4.0
 - Modular: MIDI-only controller (~€100) or combined MIDI + audio (~€200)
 - Independent MIDI controller with instant startup — audio issues don't affect MIDI
 - Maker friendly: common components, existing modules
 - Configuration as code — YAML setlists, version-controlled, diffable
 - Built for live performance and studio use
-- 100% FOSS stack — no proprietary components, no vendor lock-in
+- No vendor lock-in: free software and open formats
 
 ## Discussion
 
@@ -92,6 +101,10 @@ The hardware architecture is modular. Two independent processors handle MIDI and
 | Effects | LV2 plugins (Calf, x42, DPF, ...) | GPL |
 | Models | [Community captures](https://tonehunt.org) | CC |
 | Audio framework | JACK / PipeWire | GPL / MIT |
+
+Thanks to everyone who makes these projects. mod-host and MOD UI are made by
+[MOD Audio](https://mod.audio). Open Pedalboard is an independent project, not affiliated with or
+endorsed by MOD Audio or any other maker named here.
 
 ### Assembly
 
