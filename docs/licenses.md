@@ -65,12 +65,32 @@ Why some are in the last two columns:
 
 Every repository needs a license file. New repositories follow this table.
 
+## Names, logos and the MOD project
+
+A license for a program or file doesn't include the name and the logo of its maker.
+
+- **Names:** mention others only to say what we use or work with, e.g. "uses mod-host by MOD
+  Audio". Don't name our products or sounds after them, and don't advertise against them. A
+  package with an unmodified program of others may say so, such as `pedalboard-mod-host`.
+- **Logos:** never use the logo of others for our project.
+
+We use mod-host and MOD UI by [MOD Audio](https://mod.audio), who also sell devices. So be
+especially careful there:
+
+- The MOD logo is a [registered trademark](https://github.com/mod-audio/mod-ui/blob/master/TRADEMARKS.md)
+  and not covered by the license of MOD UI.
+- MOD UI isn't part of our packages or kits. Users install it themselves from MOD's repository. It
+  contains the logo, and at least one font with terms that don't allow passing it on.
+- The plugin graphics in `mod-lv2-data` have [no license](https://github.com/mod-audio/mod-lv2-data/issues/3).
+  Don't copy them.
+- mod-host is packaged unmodified, marked as unofficial, with its source code in the same release.
+- Offer improvements to their projects instead of keeping own versions.
+
 ## Good to know
 
 - **Private content:** things you may only use yourself belong in your own private repository,
   never in a public one, not even for a short time: the git history keeps them.
 - **Selling devices:** whoever passes on GPL programs must also offer their source code, in
   exactly the version delivered.
-- **Names:** a license for a file doesn't cover trademarks. Don't name our sounds after brands.
 
 This guide is no legal advice. Before selling a kit, have the complete list checked.

@@ -3,9 +3,8 @@
 <img src="../img/pedalboard-logo-large.png" alt="Logo" width="600"/>
 
 An open source MIDI foot controller and guitar processor — neural amp
-modeling, effects, and looper control on a fully open platform. The
-alternative to Morningstar and MOD Dwarf, built for guitarists who want
-full control over their rig.
+modeling, effects, and looper control on a fully open platform. Built for
+guitarists who want full control over their rig.
 
 ## What It Does
 
@@ -92,6 +91,10 @@ The hardware architecture is modular. Two independent processors handle MIDI and
 | Effects | LV2 plugins (Calf, x42, DPF, ...) | GPL |
 | Models | [Community captures](https://tonehunt.org) | CC |
 | Audio framework | JACK / PipeWire | GPL / MIT |
+
+Thanks to everyone who makes these projects. mod-host and MOD UI are made by
+[MOD Audio](https://mod.audio). Open Pedalboard is an independent project, not affiliated with or
+endorsed by MOD Audio or any other maker named here.
 
 ### Assembly
 
