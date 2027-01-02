@@ -60,10 +60,14 @@ Why some are in the last two columns:
 |---|---|
 | Programs | GPL-3.0 |
 | Libraries | MIT or Apache-2.0 |
-| Boards | CERN-OHL-P-2.0 |
+| Boards | CERN-OHL-P-2.0, sound card CC BY-SA 4.0 |
 | Documentation | CC BY-SA 4.0 |
 
 Every repository needs a license file. New repositories follow this table.
+
+The sound card must keep CC BY-SA 4.0: its schematics are based on
+[ZynADAC](https://github.com/zynthian/zynthian-hw/tree/master/ZynADAC), which has this license. So
+don't copy its schematics into other boards. Its README is a good example of a complete credit.
 
 ## Names, logos and the MOD project
 
