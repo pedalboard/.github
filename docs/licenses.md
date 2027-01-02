@@ -18,7 +18,7 @@ If several options do the job, take the one furthest to the left.
 | Library in our MIT/Apache crates (`midi-controller`) | MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0 | MPL-2.0 | LGPL | GPL, AGPL |
 | Library in our GPL-3.0 programs | MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0 | MPL-2.0, LGPL, GPL-3.0, GPL-2.0-**or-later** | AGPL-3.0 | GPL-2.0-**only** |
 | Separate program or plugin | From Debian `main`: any license | Others: MIT, Apache-2.0, BSD, LGPL, GPL | AGPL, other free licenses | Free of charge, but not open source |
-| Boards, footprints, 3D models | CERN-OHL-P-2.0, CC0, MIT | CC BY 4.0 | CERN-OHL-W or -S, CC BY-SA, GPL | NC |
+| Boards, footprints, 3D models | CERN-OHL-P-2.0, CC0, MIT, KiCad library | CC BY 4.0 | CERN-OHL-W or -S, CC BY-SA, GPL | NC |
 | Sounds, amp models, cabinets, graphics, texts | CC0, CC BY 4.0 | CC BY-SA 4.0 | ND | NC |
 | Fonts | OFL-1.1 | CC0, Apache-2.0 | | Only free for private use |
 
@@ -34,6 +34,9 @@ Why some are in the last two columns:
   existing exception: a separate, optional program.
 - **CERN-OHL-S and CC BY-SA** require the same license for changed versions. Our boards are
   licensed more freely.
+  Exception: the [KiCad library](https://www.kicad.org/libraries/license/) is CC BY-SA, but free to
+  use in any design. Copies of its files in a repository keep that license and name the source.
+- **Data sheets** belong to the manufacturers. Link to them instead of publishing copies.
 
 ## How to check
 
