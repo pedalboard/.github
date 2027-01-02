@@ -1,5 +1,9 @@
 # Audio Integration Notes (2026-07-06)
 
+> Notes from the first experiments, mainly about amp models with AIDA-X. AIDA-X is optional now.
+> Today's rig is one YAML file, see the
+> [default rig](https://github.com/pedalboard/pedalboard-os/blob/main/audio/audio-rig.yaml).
+
 ## Working Setup
 
 ### Hardware
@@ -90,12 +94,12 @@ mod-host supports AIDA-X model loading via `preset_load` when using a proper LV2
 @prefix pset: <http://lv2plug.in/ns/ext/presets#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-<http://pedalboard.local/presets#california-clean>
+<http://pedalboard.local/presets#clean>
     a pset:Preset ;
     lv2:appliesTo <http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader> ;
     rdfs:seeAlso <presets.ttl> .
 
-<http://pedalboard.local/presets#british-rhythm>
+<http://pedalboard.local/presets#crunch>
     a pset:Preset ;
     lv2:appliesTo <http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader> ;
     rdfs:seeAlso <presets.ttl> .
@@ -109,12 +113,12 @@ mod-host supports AIDA-X model loading via `preset_load` when using a proper LV2
 @prefix state: <http://lv2plug.in/ns/ext/state#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-<http://pedalboard.local/presets#california-clean>
+<http://pedalboard.local/presets#clean>
     a pset:Preset ;
-    rdfs:label "California Clean" ;
+    rdfs:label "Clean" ;
     lv2:appliesTo <http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader> ;
     state:state [
-        <http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader#json> </etc/pedalboard/models/tw40_california_clean_deerinkstudios.json>
+        <http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader#json> </srv/models/clean.json>
     ] ;
     lv2:port [
         lv2:symbol "PREGAIN" ;
@@ -124,12 +128,12 @@ mod-host supports AIDA-X model loading via `preset_load` when using a proper LV2
         pset:value 0.8
     ] .
 
-<http://pedalboard.local/presets#british-rhythm>
+<http://pedalboard.local/presets#crunch>
     a pset:Preset ;
-    rdfs:label "British Rhythm" ;
+    rdfs:label "Crunch" ;
     lv2:appliesTo <http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader> ;
     state:state [
-        <http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader#json> </etc/pedalboard/models/tw40_british_rhythm_deerinkstudios.json>
+        <http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader#json> </srv/models/crunch.json>
     ] ;
     lv2:port [
         lv2:symbol "PREGAIN" ;
@@ -143,8 +147,8 @@ mod-host supports AIDA-X model loading via `preset_load` when using a proper LV2
 **mod-host commands:**
 ```
 bundle_add /etc/pedalboard/presets.lv2       → resp 0
-preset_load 0 http://pedalboard.local/presets#california-clean  → resp 0
-preset_load 0 http://pedalboard.local/presets#british-rhythm    → resp 0
+preset_load 0 http://pedalboard.local/presets#clean  → resp 0
+preset_load 0 http://pedalboard.local/presets#crunch    → resp 0
 ```
 
 **To update presets at runtime** (e.g., after editing the TTL files):
@@ -171,14 +175,10 @@ URI: http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader#json
 Type: atom:Path
 ```
 
-## Available Models
-```
-/etc/pedalboard/models/tw40_california_clean_deerinkstudios.json
-/etc/pedalboard/models/tw40_california_crunch_deerinkstudios.json
-/etc/pedalboard/models/tw40_british_rhythm_deerinkstudios.json
-/etc/pedalboard/models/tw40_blues_deluxe_deerinkstudios.json
-/etc/pedalboard/models/tw40_blues_solo_deerinkstudios.json
-```
+## Models
+No amp models are included, because the models we used may not be sold
+([ADR 010](adr/010-public-and-private-content.md)). To add your own, see the
+[README of pedalboard-os](https://github.com/pedalboard/pedalboard-os#your-own-rig).
 
 Note: Models must be valid JSON files (neural network weights). Files downloaded
 from GitHub web UI may be HTML pages — always verify with `file <path>`.
@@ -222,9 +222,9 @@ from GitHub web UI may be HTML pages — always verify with `file <path>`.
 ### Recommended architecture: preset_load switching
 ```
 Bridge preset config:
-  preset 0 → bundle_add + preset_load california-clean
-  preset 1 → bundle_add + preset_load british-rhythm
-  preset 2 → bundle_add + preset_load blues-deluxe
+  preset 0 → bundle_add + preset_load clean
+  preset 1 → bundle_add + preset_load crunch
+  preset 2 → bundle_add + preset_load lead
 
 Audio routing (static, set up once at boot):
   system:capture_2 → effect_0:in → effect_0:out → system:playback_2
@@ -273,7 +273,7 @@ def cmd(c):
     print(f'{c} => {d.replace(b\"\\x00\",b\"\").decode().strip()}')
 cmd('add http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader 0')
 cmd('bundle_add /etc/pedalboard/presets.lv2')
-cmd('preset_load 0 http://pedalboard.local/presets#california-clean')
+cmd('preset_load 0 http://pedalboard.local/presets#clean')
 cmd('connect system:capture_2 effect_0:lv2_audio_in_1')
 cmd('connect effect_0:lv2_audio_out_1 system:playback_2')
 s.close()
