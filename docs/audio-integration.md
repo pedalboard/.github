@@ -38,7 +38,7 @@ amixer -c 3 set ADC 40%            # +9dB preamp (40% avoids clipping)
 ### What works: jalv with LV2 state directory
 ```bash
 mkdir -p /tmp/model-state
-cp /home/laenzi/models/Marshall_JCM800.aidax /tmp/model-state/
+cp ~/models/crunch.aidax /tmp/model-state/
 
 cat > /tmp/model-state/state.ttl << 'EOF'
 @prefix atom: <http://lv2plug.in/ns/ext/atom#> .
@@ -49,10 +49,10 @@ cat > /tmp/model-state/state.ttl << 'EOF'
 
 <>
     a pset:Preset ;
-    rdfs:label "Marshall" ;
+    rdfs:label "Crunch" ;
     lv2:appliesTo <http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader> ;
     state:state [
-        <http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader#json> <Marshall_JCM800.aidax>
+        <http://aidadsp.cc/plugins/aidadsp-bundle/rt-neural-loader#json> <crunch.aidax>
     ] ;
     lv2:port [
         lv2:symbol "PREGAIN" ;
